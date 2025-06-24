@@ -4,14 +4,24 @@
  */
 package it.deepnet.joshua.job;
 
-import javax.swing.*;
-import java.awt.*;
+import java.awt.Container;
+import java.awt.FlowLayout;
+import java.awt.GridLayout;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.io.IOException;
 import java.util.List;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+import javax.swing.JButton;
+import javax.swing.JComboBox;
+import javax.swing.JFrame;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.JPasswordField;
+import javax.swing.JScrollPane;
+import javax.swing.JTextArea;
+import javax.swing.JTextField;
 
 public class Job extends JFrame {
 
@@ -31,19 +41,19 @@ public class Job extends JFrame {
     static String user_pwd = "tester";
     List<Project> projects;
     private final static JPanel title = new JPanel(),
-            row1 = new JPanel(),
-            row2 = new JPanel(),
-            row3 = new JPanel(),
-            row4 = new JPanel(),
-            row5 = new JPanel();
+        row1 = new JPanel(),
+        row2 = new JPanel(),
+        row3 = new JPanel(),
+        row4 = new JPanel(),
+        row5 = new JPanel();
     private final static JTextField username = new JTextField(12);
     private final static JPasswordField password = new JPasswordField(12);
     private final static JButton jblogin = new JButton("Login"),
-            jbcancel = new JButton("Cancel"),
-            jbstart = new JButton("Start"),
-            jbstop = new JButton("Stop"),
-            jblogout = new JButton("Logout"),
-            jbnote = new JButton("Note");
+        jbcancel = new JButton("Cancel"),
+        jbstart = new JButton("Start"),
+        jbstop = new JButton("Stop"),
+        jblogout = new JButton("Logout"),
+        jbnote = new JButton("Note");
     final JComboBox<Project> jcombo = new JComboBox<>();
     final JTextArea status = new JTextArea(8, 35);
     final ActionListener alogin = e -> {
@@ -51,81 +61,80 @@ public class Job extends JFrame {
         user_pwd = new String(password.getPassword());
         doLogin();
     },
-            acancel = e -> {
-                username.setText("");
-                password.setText("");
-            },
-            astart = new ActionListener() {
+        acancel = e -> {
+            username.setText("");
+            password.setText("");
+        },
+        astart = new ActionListener() {
 
-                @Override
-                public void actionPerformed(ActionEvent e) {
-                    user_project_id = ((Project) jcombo.getSelectedItem()).getKey();
-                    user_event_id = engine.startProject(user_id, user_project_id);
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                user_project_id = ((Project) jcombo.getSelectedItem()).getKey();
+                user_event_id = engine.startProject(user_id, user_project_id);
 
-                    if (user_event_id != -1) {
-                        status.append("Starting job name " +
-                                jcombo.getSelectedItem().toString() + " with event_id=" +
-                                user_event_id + "\n");
-                        logger.log(Level.FINE, "Starting job name " +
-                                jcombo.getSelectedItem().toString() + " with event_id=" +
-                                user_event_id);
-                        usr_prj = new Project(user_project_id, jcombo.getSelectedItem().toString());
-                        jbstart.setEnabled(false);
-                        jbstop.setEnabled(true);
-                        jbnote.setEnabled(true);
-                        jcombo.setEnabled(false);
-                    } else {
-                        status.append("WARNING : UNABLE TO START A PROJECT");
-                        logger.warning("UNABLE TO START A PROJECT");
-                    }
-
+                if (user_event_id != -1) {
+                    status.append("Starting job name " +
+                        jcombo.getSelectedItem().toString() + " with event_id=" +
+                        user_event_id + "\n");
+                    logger.log(Level.FINE, "Starting job name " +
+                        jcombo.getSelectedItem().toString() + " with event_id=" +
+                        user_event_id);
+                    usr_prj = new Project(user_project_id, jcombo.getSelectedItem().toString());
+                    jbstart.setEnabled(false);
+                    jbstop.setEnabled(true);
+                    jbnote.setEnabled(true);
+                    jcombo.setEnabled(false);
+                } else {
+                    status.append("WARNING : UNABLE TO START A PROJECT");
+                    logger.warning("UNABLE TO START A PROJECT");
                 }
-            },
-            astop = new ActionListener() {
+            }
+        },
+        astop = new ActionListener() {
 
-                @Override
-                public void actionPerformed(ActionEvent e) {
-                    if (engine.stopProject(user_id)) {
-                        status.append("Stopping job name " +
-                                usr_prj.getDescription() + "\n");
-                        logger.log(Level.FINE, "Stopping job name " +
-                                usr_prj.getDescription());
-                        jbstart.setEnabled(true);
-                        jbstop.setEnabled(false);
-                        jbnote.setEnabled(false);
-                        jcombo.setEnabled(true);
-                    } else {
-                        status.append("WARNING : UNABLE TO STOP A PROJECT");
-                        logger.warning("UNABLE TO STOP A PROJECT");
-                    }
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                if (engine.stopProject(user_id)) {
+                    status.append("Stopping job name " +
+                        usr_prj.getDescription() + "\n");
+                    logger.log(Level.FINE, "Stopping job name " +
+                        usr_prj.getDescription());
+                    jbstart.setEnabled(true);
+                    jbstop.setEnabled(false);
+                    jbnote.setEnabled(false);
+                    jcombo.setEnabled(true);
+                } else {
+                    status.append("WARNING : UNABLE TO STOP A PROJECT");
+                    logger.warning("UNABLE TO STOP A PROJECT");
                 }
-            },
-            alogout = e -> {
-                jbstart.setEnabled(false);
-                jbstop.setEnabled(false);
-                jbnote.setEnabled(false);
-                status.append("Logout " +
-                        user_id + "...\n");
-                logger.log(Level.FINE, "Logout " +
-                        user_id);
-                jcombo.setEnabled(false);
-                username.setEnabled(true);
-                password.setEnabled(true);
-                username.setText("");
-                password.setText("");
-                jblogin.setEnabled(true);
-                jbcancel.setEnabled(true);
-                jblogout.setEnabled(false);
-                status.append("Connection closed...\n");
-                logged = false;
-            },
-            anote = e -> {
-                JFrame frame = new Note(user_id, user_project_id, user_event_id);
-                frame.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
-                frame.setSize(365, 205);
-                frame.setVisible(true);
-                frame.setResizable(false);
-            };
+            }
+        },
+        alogout = e -> {
+            jbstart.setEnabled(false);
+            jbstop.setEnabled(false);
+            jbnote.setEnabled(false);
+            status.append("Logout " +
+                user_id + "...\n");
+            logger.log(Level.FINE, "Logout " +
+                user_id);
+            jcombo.setEnabled(false);
+            username.setEnabled(true);
+            password.setEnabled(true);
+            username.setText("");
+            password.setText("");
+            jblogin.setEnabled(true);
+            jbcancel.setEnabled(true);
+            jblogout.setEnabled(false);
+            status.append("Connection closed...\n");
+            logged = false;
+        },
+        anote = e -> {
+            JFrame frame = new Note(user_id, user_project_id, user_event_id);
+            frame.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+            frame.setSize(365, 205);
+            frame.setVisible(true);
+            frame.setResizable(false);
+        };
 
     public Job() {
 
@@ -192,7 +201,7 @@ public class Job extends JFrame {
         status.setWrapStyleWord(true);
         status.setLineWrap(true);
 
-        if ((user_id + user_pwd).length() > 0) {
+        if (!(user_id + user_pwd).isEmpty()) {
             doLogin();
         }
     }
@@ -200,31 +209,15 @@ public class Job extends JFrame {
     public static void main(final String[] args) throws IOException {
 
         String os = System.getenv("OS");
-        if (os != null && os.contains("Windows")) HOME = System.getenv("HOMEPATH");
-        else HOME = System.getenv("HOME");
-
-        Loadxml.init();
+        if (os != null && os.contains("Windows")) {
+            HOME = System.getenv("HOMEPATH");
+        } else {
+            HOME = System.getenv("HOME");
+        }
 
         logger.log(Level.CONFIG, "Database = " + Database.server);
-
-        if (Loadxml.getValue("dbname") != null) {
-            Database.dbname = Loadxml.getValue("dbname").trim();
-        } else {
-            Database.dbname = "jobber.db";
-        }
-
         logger.log(Level.CONFIG, "Database dbname = " + Database.dbname);
-
-        if (Loadxml.getValue("user") != null) {
-            user_id = Loadxml.getValue("user").trim();
-            username.setText(user_id);
-        }
-
         logger.log(Level.CONFIG, "Username = " + user_id);
-
-        user_pwd = Loadxml.getValue("password");
-        password.setText(user_pwd);
-
         logger.log(Level.CONFIG, "Password = " + user_pwd);
 
         engine = new Engine();
@@ -234,7 +227,7 @@ public class Job extends JFrame {
     }
 
     private void doLogin() {
-        if (user_id.length() > 0) {
+        if (!user_id.isEmpty()) {
             status.append("User " + user_id + " login in progress...\n");
             logged = engine.login(user_id, user_pwd);
             if (logged) {
@@ -263,7 +256,6 @@ public class Job extends JFrame {
                                 jcombo.setEnabled(true);
                                 jcombo.setFocusable(false);
                                 jbstart.setEnabled(true);
-
                             } else {
 
                                 user_project_id = usr_status.getProject_id();
@@ -274,7 +266,7 @@ public class Job extends JFrame {
                                     if (p.getKey().equals(user_project_id)) {
                                         jcombo.setSelectedIndex(i);
                                         status.append("User has an active project called " +
-                                                p.getDescription() + "\n");
+                                            p.getDescription() + "\n");
                                         usr_prj = new Project(user_project_id, p.getDescription());
                                     }
                                 }
@@ -282,24 +274,19 @@ public class Job extends JFrame {
                                 jcombo.setEnabled(false);
                                 jbstop.setEnabled(true);
                                 jbnote.setEnabled(true);
-
                             }
 
                             jblogin.setEnabled(false);
                             jbcancel.setEnabled(false);
                             jblogout.setEnabled(true);
-
                         } else {
                             status.append("WARNING : UNABLE TO RETRIEVE STATUS");
                             logger.warning("UNABLE TO RETRIEVE STATUS");
                         }
-
                     } else {
                         status.append("WARNING : UNABLE TO RETRIEVE PROJECTS");
                         logger.warning("UNABLE TO RETRIEVE PROJECTS");
                     }
-
-
                 } catch (Exception e) {
                     logger.log(Level.SEVERE, "{0}", e);
                 }

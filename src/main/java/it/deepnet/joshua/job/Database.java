@@ -1,12 +1,11 @@
 package it.deepnet.joshua.job;
 
-import org.sqlite.SQLiteDataSource;
-import org.sqlite.SQLiteJDBCLoader;
-
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+import org.sqlite.SQLiteDataSource;
+import org.sqlite.SQLiteJDBCLoader;
 
 public class Database {
     
@@ -32,17 +31,4 @@ public class Database {
         else logger.log(Level.SEVERE, Database.class.getSimpleName(), "Connection failed!");
         return c;
     }
-
-    static void close(Connection c) {
-
-        try {
-            c.close();
-        } catch (SQLException e2) {
-            logger.log(Level.SEVERE, Database.class.getSimpleName(), e2);
-        }
-
-
-        logger.log(Level.FINE, "Connection closed!");
-    }
-
 }
