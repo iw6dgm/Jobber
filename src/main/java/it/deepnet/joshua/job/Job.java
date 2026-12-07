@@ -221,7 +221,6 @@ public class Job extends JFrame {
         logger.log(Level.CONFIG, "Password = " + user_pwd);
 
         engine = new Engine();
-        logger.log(Level.CONFIG, "Server = " + engine.getServer());
 
         Console.run(new Job(), 425, 475);
     }

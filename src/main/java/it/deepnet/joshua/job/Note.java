@@ -21,28 +21,11 @@ public class Note extends JFrame {
     private final int user_event_id;
 
     Container cp;
-    //JPanel title = new JPanel();
-    JPanel row1 = new JPanel();
 
-    JPanel row2 = new JPanel();
-    JButton
-            jbupdate = new JButton("Update"),
-            jbcancel = new JButton("Clear"),
-            jbreload = new JButton("Reload");
-
-    JTextArea
+    private final JTextArea
             note = new JTextArea(5, 25);
 
-    Engine engine = new Engine();
-
-    ActionListener
-            aclear = e -> note.setText(""),
-            aupdate = e -> {
-                saveNote(note.getText());
-                //setVisible(false);
-                dispose();
-            },
-            areload = e -> refreshNote();
+    private final Engine engine = new Engine();
 
     private void saveNote(final String data) {
         if (data != null) {
@@ -75,12 +58,18 @@ public class Note extends JFrame {
 
         final JPanel buttonsEntry = new JPanel();
         buttonsEntry.setLayout(new FlowLayout(FlowLayout.CENTER));
+        final JButton jbupdate = new JButton("Update");
         buttonsEntry.add(jbupdate);
+        final JButton jbcancel = new JButton("Clear");
         buttonsEntry.add(jbcancel);
+        final JButton jbreload = new JButton("Reload");
         buttonsEntry.add(jbreload);
+        //JPanel title = new JPanel();
+        final JPanel row1 = new JPanel();
         row1.add(buttonsEntry);
         cp.add(row1);
 
+        final JPanel row2 = new JPanel();
         row2.setLayout(new FlowLayout(FlowLayout.CENTER));
         row2.add(new JScrollPane(note));
         cp.add(row2);
@@ -89,8 +78,16 @@ public class Note extends JFrame {
         note.setWrapStyleWord(true);
         note.setLineWrap(true);
 
+        final ActionListener aclear = e -> note.setText("");
         jbcancel.addActionListener(aclear);
+        //setVisible(false);
+        final ActionListener aupdate = e -> {
+            saveNote(note.getText());
+            //setVisible(false);
+            dispose();
+        };
         jbupdate.addActionListener(aupdate);
+        final ActionListener areload = e -> refreshNote();
         jbreload.addActionListener(areload);
 
 

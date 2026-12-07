@@ -6,6 +6,7 @@ import java.sql.ResultSet;
 import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -13,19 +14,13 @@ import java.util.logging.Logger;
 public class Engine {
     private static final Logger logger = Logger.getLogger(Engine.class.getSimpleName());
     private static final Status INACTIVE_STATUS = new Status();
-    private String server = "";
-
-    public void setServer(String s) {
-        this.server = s;
-    }
-
-    public String getServer() {
-        return this.server;
-    }
 
     public Engine() {}
 
     public boolean login(String user, String password) {
+
+        Objects.requireNonNull(user, "user cannot be null");
+        Objects.requireNonNull(password, "password cannot be null");
 
         boolean logged = false;
         try (final Connection connection = Database.open(true)) {
